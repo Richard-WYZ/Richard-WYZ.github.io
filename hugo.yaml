@@ -1,20 +1,20 @@
 baseurl: https://richard-wyz.github.io/
-languageCode: zh-cn
 theme: Stack
 title: RIX的个人博客
 copyright: Richard-WYZ
 
 # Theme i18n support
-# Available values: ar, bn, ca, de, el, en, es, fr, hu, id, it, ja, ko, nl, pt-br, th, uk, zh-cn, zh-hk, zh-tw
-DefaultContentLanguage: zh-cn
+# Chinese uses the Stack 4 locale zh; English uses en.
+DefaultContentLanguage: zh
 
-# Set hasCJKLanguage to true if DefaultContentLanguage is in [zh-cn ja ko]
+# Set hasCJKLanguage to true if DefaultContentLanguage is in [zh ja ko]
 # This will make .Summary and .WordCount behave correctly for CJK languages.
 hasCJKLanguage: true
 
 languages:
-  zh-cn:
-    languageName: 中文
+  zh:
+    locale: zh
+    label: 中文
     title: RIX的个人博客
     weight: 1
     params:
@@ -24,7 +24,8 @@ languages:
           default: "本文版权归作者所有，版权所有"
 
   en:
-    languageName: English
+    locale: en
+    label: English
     title: RIX's Blog
     weight: 2
     params:
@@ -53,8 +54,8 @@ params:
     - post
   featuredImageField: image
   rssFullContent: true
-  favicon: /favicon.ico
-  # e.g.: favicon placed in `static/favicon.ico` of your site folder, then set this field to `/favicon.ico` (`/` is necessary)
+  favicon: favicon.ico
+  # Favicon is loaded from assets/favicon.ico by Stack 4.
 
   # customCss:
   #   - css/custom.css
@@ -70,10 +71,7 @@ params:
   sidebar:
     #emoji: 🍥
     subtitle:
-    avatar:
-      enabled: true
-      local: true
-      src: images/avatar.png
+    avatar: images/avatar.png
 
   article:
     math: true
@@ -184,9 +182,9 @@ params:
       - type: toc
 
   opengraph:
-    x:
+    twitter:
       # Your Twitter username
-      site: "@Rix_wyz"
+      site: "Rix_wyz"
 
       # Available values: summary, summary_large_image
       card: summary_large_image
@@ -205,7 +203,7 @@ params:
     default: auto
 
   imageProcessing:
-    cover:
+    thumbnail:
       enabled: true
     content:
       enabled: true

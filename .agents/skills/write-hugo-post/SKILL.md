@@ -24,7 +24,7 @@ Use this structure:
 
 ```text
 content/post/<lowercase-hyphen-slug>/
-|-- index.zh-cn.md
+|-- index.zh.md
 |-- index.en.md
 |-- cover.webp
 `-- images/

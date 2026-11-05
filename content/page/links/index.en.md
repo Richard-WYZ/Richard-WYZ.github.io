@@ -1,4 +1,5 @@
 ---
+layout: links
 title: Links
 links:
   - title: GitHub

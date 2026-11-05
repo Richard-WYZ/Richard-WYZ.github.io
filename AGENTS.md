@@ -27,7 +27,7 @@ GitHub repository but track different branches:
 
 | Directory | Branch | Purpose |
 | --- | --- | --- |
-| Project root (`E:\program\Richard-WYZ.github.io`) | `main` | Hugo source, content, configuration, theme, and custom assets |
+| Project root (`D:\project\Richard-WYZ.github.io`) | `main` | Hugo source, content, configuration, theme, and custom assets |
 | `public/` | `master` | Generated static site served by GitHub Pages |
 
 Important rules:
@@ -61,7 +61,7 @@ Never commit or push either repository unless the user explicitly asks for it.
 ## Project Structure
 
 ```
-E:\program\Richard-WYZ.github.io/
+D:\project\Richard-WYZ.github.io/
 ├── assets/          # Custom assets (CSS, JS)
 ├── archetypes/      # Content templates (default.md)
 ├── content/         # Markdown content
@@ -122,9 +122,9 @@ math = true
 
 ### Internationalization
 
-- Primary language: `zh-cn` (Chinese)
+- Primary language: `zh` (Chinese)
 - Secondary language: `en` (English)
-- Content files support i18n with suffixes: `index.zh-cn.md`, `index.en.md`
+- Content files support i18n with suffixes: `index.zh.md`, `index.en.md`
 - `hasCJKLanguage` is enabled for proper word count/summary in CJK
 
 ### Bilingual Post Policy (MANDATORY)
@@ -134,13 +134,13 @@ math = true
 ```
 content/post/
 └── my-post-slug/
-    ├── index.zh-cn.md    # Chinese version (REQUIRED)
+    ├── index.zh.md    # Chinese version (REQUIRED)
     └── index.en.md       # English version (REQUIRED)
 ```
 
 When creating a new post:
 1. Create a folder under `content/post/` with a descriptive slug
-2. Create BOTH `index.zh-cn.md` AND `index.en.md` files
+2. Create BOTH `index.zh.md` AND `index.en.md` files
 3. Use identical frontmatter structure in both files
 4. Translate content appropriately for each language
 
@@ -177,13 +177,29 @@ menu:
 ---
 ```
 
+### Post Categories (MANDATORY)
+
+Use exactly one primary category for each post. The site currently has four
+top-level categories with these Chinese and English mappings:
+
+| Chinese | English | Scope |
+| --- | --- | --- |
+| 技术分享 | Tech Sharing | Programming, tools, systems, troubleshooting, and technical tutorials |
+| 游戏杂谈 | Gaming | Games, play experiences, reviews, and industry observations |
+| 资源分享 | Resources | Useful software, websites, media, collections, and learning materials |
+| 动漫杂谈 | Anime | Anime, manga, related reviews, and commentary |
+
+- Keep the Chinese and English category semantically aligned using the mapping above.
+- Use tags for narrower topics such as Hugo, GitHub Pages, or a specific game.
+- Do not introduce another top-level category unless the user explicitly expands this list.
+
 ### Custom Layouts
 
 Minimal customizations in `layouts/`. For major changes, prefer templates in `themes/Stack/layouts/` and override here.
 
 ### Static Assets
 
-- Favicon: `static/favicon.ico`
+- Favicon: `assets/favicon.ico` (a static copy also serves `/favicon.ico`)
 - Avatar: `static/images/avatar.png` (referenced via `src: images/avatar.png`)
 - Default share image: `static/images/default-share.png`
 
@@ -198,6 +214,8 @@ This project has no automated tests or linting. Verify builds by running `hugo s
 ### Important Notes
 
 - CJK language support: Keep `hasCJKLanguage: true` in hugo.yaml
+- Stack 4 uses Chinese locale `zh` and English `en`; Chinese content uses `.zh.md`.
+- Theme overrides use `layouts/_partials/` and `layouts/_shortcodes/`.
 - Math rendering: KaTeX enabled, use LaTeX syntax
 - Code highlighting: Hugo internal with line numbers enabled
 - Image processing: Enabled for both cover and content images
@@ -206,4 +224,4 @@ This project has no automated tests or linting. Verify builds by running `hugo s
 
 ## Theme-Specific
 
-Theme is versioned at `3.30.0` (see `layouts/partials/footer/footer.html`). When updating Stack theme, check theme documentation: https://stack.jimmycai.com
+Theme is versioned at `4.0.3` (see `layouts/_partials/footer/footer.html`). When updating Stack theme, check theme documentation: https://stack.jimmycai.com

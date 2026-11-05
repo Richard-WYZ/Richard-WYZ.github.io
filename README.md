@@ -8,7 +8,7 @@
 
 ```text
 content/post/my-post/
-├── index.zh-cn.md
+├── index.zh.md
 ├── index.en.md
 ├── cover.webp
 └── images/
@@ -23,7 +23,7 @@ content/post/my-post/
 
 ## 多语言
 
-- 主要语言：简体中文（`zh-cn`）
+- 主要语言：简体中文（`zh`）
 - 次要语言：英语（`en`）
 - 语言及站点参数配置：`hugo.yaml`
 
