@@ -1,10 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { hasPostFiles } from './post-files';
 import { categories, isPublished, local, type Language } from './site';
 
 export type Post = CollectionEntry<'posts'>;
 const previewDrafts = import.meta.env.DEV && import.meta.env.SHOW_DRAFTS !== 'false';
+const hasBuildPosts = import.meta.env.PROD && hasPostFiles(false);
 
 export async function postsFor(lang: Language, drafts = previewDrafts) {
+  if (!(import.meta.env.DEV ? hasPostFiles(previewDrafts) : hasBuildPosts)) return [];
   const posts = await getCollection('posts');
   const translations = new Map(posts.map(post => [post.id, post.data]));
   const now = new Date();

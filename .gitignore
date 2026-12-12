@@ -1,4 +1,5 @@
 /public
+/content/drafts/
 /resources/_gen/
 /node_modules/
 /.astro/

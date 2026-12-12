@@ -1,22 +1,40 @@
 import { defineCollection } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { categories, isPublished } from './lib/site';
+import { bundlePattern, hasPostFiles, postPattern } from './lib/post-files';
+import { postMetadata } from './lib/post-schema';
+import { isPublished } from './lib/site';
 
-function bundles(base: string) {
+function bundles(pattern: string) {
   return glob({
-    base,
-    pattern: '*/index.{zh,en}.{md,mdx}',
-    generateId: ({ entry }) => entry.replace(/^([^/]+)\/index\.(zh|en)\.mdx?$/, '$2/$1'),
+    base: './content',
+    pattern,
+    generateId: ({ entry }) => {
+      const [, slug, filename] = entry.split('/');
+      return `${filename.split('.')[1]}/${slug}`;
+    },
   });
 }
 
-const postFiles = bundles('./content/post');
 const postLoader: Loader = {
   name: 'post-bundles',
   async load(context) {
-    await postFiles.load(context);
-    if (context.watcher) return;
+    const preview = !!context.watcher && import.meta.env.SHOW_DRAFTS !== 'false';
+    if (!context.watcher && !hasPostFiles(false)) {
+      context.store.clear();
+      return;
+    }
+
+    await bundles(postPattern(preview)).load({
+      ...context,
+      parseData(entry) {
+        if (entry.filePath?.split(/[/\\]/).at(-3) === 'drafts') {
+          return context.parseData({ ...entry, data: { ...entry.data, draft: true } });
+        }
+        return context.parseData(entry);
+      },
+    });
+    if (preview) return;
 
     const now = new Date();
     for (const [id, { data }] of context.store.entries()) {
@@ -27,20 +45,11 @@ const postLoader: Loader = {
 
 const posts = defineCollection({
   loader: postLoader,
-  schema: ({ image }) => z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    description: z.string().default(''),
-    draft: z.boolean().default(true),
-    categories: z.array(z.enum([...categories.zh, ...categories.en])).length(1),
-    tags: z.array(z.string()).default([]),
-    image: image().optional(),
-    math: z.boolean().optional(),
-  }),
+  schema: ({ image }) => postMetadata.extend({ image: image().optional() }),
 });
 
 const pages = defineCollection({
-  loader: bundles('./content/page'),
+  loader: bundles(`page/${bundlePattern}`),
   schema: ({ image }) => z.object({
     title: z.string(),
     links: z.array(z.object({

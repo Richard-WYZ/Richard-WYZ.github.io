@@ -1,6 +1,6 @@
 ---
 name: write-astro-post
-description: Create, translate, revise, or validate bilingual Markdown blog posts for the Richard-WYZ.github.io Astro site. Use for any task involving posts under content/post, including drafting a new post, turning notes into a post, adding a missing language version, editing or localizing post content, fixing frontmatter or media, and reviewing a post for project compliance. Do not use for ordinary pages, theme changes, site configuration, or deployment-only tasks.
+description: Create, translate, revise, validate, or publish bilingual Markdown blog posts for the Richard-WYZ.github.io Astro site. Use for posts under content/drafts and content/post, including drafting from notes, adding a missing language version, localizing content, fixing frontmatter or media, and reviewing a post for project compliance. Do not use for ordinary pages, theme changes, site configuration, or deployment-only tasks.
 ---
 
 # Write Astro Post
@@ -20,10 +20,10 @@ Create and maintain Chinese and English Markdown posts while preserving this Ast
 
 ## Create the Post Bundle
 
-Keep `content/post/<slug>/index.zh.md` and `content/post/<slug>/index.en.md` together. The cover and body images are optional.
+Start new posts in `content/drafts/<slug>/` for local development only. Keep both language files together with any optional cover and body images. Reserve `content/post/<slug>/` for posts ready for publication or already public.
 
 ```text
-content/post/<slug>/
+content/drafts/<slug>/
 |-- index.zh.md
 |-- index.en.md
 |-- cover.webp
@@ -34,7 +34,8 @@ content/post/<slug>/
 ```
 
 - Use a concise semantic English slug containing only lowercase letters, meaningful digits, and hyphens.
-- Check for an existing directory before choosing the slug.
+- Choose a slug unused in both `content/drafts/` and `content/post/`.
+- Git ignores `content/drafts/`. Never force-add it or its contents. Remind the author to back up local drafts separately.
 - Always create and retain both language files. Do not leave a post in a single-language state.
 
 ## Use YAML Frontmatter
@@ -57,9 +58,7 @@ math: true
 ---
 ```
 
-- Set every new post to `draft: true`.
-- Keep `draft` explicit. Change it to `false` only when the user explicitly asks to publish, release, or remove draft status.
-- When releasing a draft, update `date` in both language files to the actual release date in `Asia/Shanghai`.
+- Set `draft: true` explicitly in both files for each new post. Use the publication command below to release a draft.
 - Keep the frontmatter field structure aligned across languages.
 - Keep `date`, `draft`, `image`, and `math` identical across languages.
 - Localize `title`, `description`, ordinary tags, and categories naturally.
@@ -118,7 +117,7 @@ Support `.webp`, `.png`, `.jpg`, and `.jpeg` files.
 
 - Put the cover at the post-bundle root and prefer the basename `cover`, for example `cover.webp`, `cover.png`, `cover.jpg`, or `cover.jpeg`.
 - Put article-specific body images under `images/`.
-- Put an image in `static/images/` only when it is intentionally shared by multiple posts.
+- Reference draft images with relative paths inside the bundle. Keep all draft media out of `static/`, which is public.
 - Prefer sharing the same image between language versions.
 - When an image contains localized text, use paired names such as `images/workflow.zh-cn.png` and `images/workflow.en.png`.
 - Prefer WebP for newly generated general-purpose images, PNG for transparency, screenshots, diagrams, or lossless detail, and JPG/JPEG for photographs or existing assets.
@@ -144,7 +143,7 @@ Check all of the following:
 - No unsupported claim, invented experience, or fabricated result remains.
 - No unrelated file was changed.
 
-When a local preview is needed, start Astro from the repository root. Drafts appear by default. Leave each post's `draft` value unchanged for preview.
+When a local preview is needed, start Astro from the repository root. Drafts appear by default. Set `SHOW_DRAFTS=false` in the child process to hide them. Leave each post's `draft` value unchanged for preview.
 
 ```powershell
 npm run dev
@@ -154,9 +153,10 @@ npm run dev
 - Stop the preview server you started when finished, even if validation fails.
 - Run `npm run build` only when the user explicitly requests a production build. Its output goes to `dist/`.
 
-## Respect Repository Boundaries
+## Publish a Draft
 
-- Treat `public/` as a separate Git repository. Never write to it automatically, point build output there, or automatically copy `dist/` into it.
-- Do not edit generated HTML by hand.
-- Do not delete, replace, or overwrite `public/.git`.
-- Do not commit, push, or deploy either repository unless the user explicitly requests that action.
+1. Run `npm run publish-post -- <slug>` only when the user explicitly asks to publish. The command validates the slug, both language files, metadata, and local images. It stops if `content/post/<slug>/` already exists.
+2. The command writes `draft: false` in both files and sets `date` to the current date in `Asia/Shanghai`. It moves the entire bundle to `content/post/<slug>/` without staging, committing, or pushing files.
+3. Stage, commit, push, or deploy only with explicit authorization. Review every file in the destination before staging. A push to `main` with the published post triggers GitHub Actions. Leave generated HTML untouched.
+
+Previously committed drafts and images remain visible in public Git history.

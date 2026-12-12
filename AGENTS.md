@@ -5,7 +5,7 @@ This repository contains RIX's bilingual personal site. Astro generates a static
 ## Development and verification
 
 - Use the Node.js version range in `package.json`. Install locked dependencies with `npm ci` on a fresh checkout.
-- `npm run dev` starts a local Astro server. It includes draft articles by default. Set `SHOW_DRAFTS=false` in the child process to preview the public selection.
+- `npm run dev` shows local drafts by default. Set `SHOW_DRAFTS=false` in the child process to preview the public selection.
 - `npm run check` checks types. Perform lightweight checks appropriate to the changes. Check both languages and responsive layouts when changing pages. Stop any preview server started for verification.
 - Run `npm run build` only when the user requests a production build. It generates `dist/`. `npm run preview` serves that result locally.
 - No automated test suite is configured. Follow the user's global authorization and temporary-file rules.
@@ -29,14 +29,17 @@ This repository contains RIX's bilingual personal site. Astro generates a static
 | Path | Responsibility |
 | --- | --- |
 | `astro.config.mjs` | Static output, domain, Markdown, MDX, math, legacy redirects and sitemap |
-| `src/content.config.ts` | Frontmatter schemas, bilingual bundle IDs and exclusion of unpublished bundles before asset generation |
+| `src/content.config.ts`, `src/lib/post-files.ts` | Bilingual bundle IDs, preview selection and exclusion of unpublished bundles before asset generation |
+| `src/lib/post-schema.ts` | Post metadata shared by Astro and the publication command |
+| `scripts/publish-post.mjs` | Validate a bilingual draft and move it into `content/post/` for review |
 | `src/lib/site.ts` | Locale, navigation, category pairs and paths |
 | `src/lib/posts.ts` | Publication rules, summaries and article URLs |
 | `src/pages/[...lang]/` | Chinese and English page routes, search index and RSS |
 | `src/layouts/`, `src/components/`, `src/styles/` | Shared layout, components and styles |
 | `src/data/showcase.ts` | Project and lab entries |
 | `content/page/` | Editable links and about pages |
-| `content/post/` | Bilingual posts and their media |
+| `content/drafts/` | Git-ignored bilingual drafts and media for local development only |
+| `content/post/` | Bilingual posts and media ready for publication or already public |
 | `assets/` | Imported artwork and icons |
 | `static/` | Files copied verbatim, including standalone web demos and games |
 
@@ -45,8 +48,9 @@ Use the six primary sections Home, Blog, Projects, Lab, Links and About. Finishe
 ## Bilingual post policy (mandatory)
 
 - Write Chinese (`zh`) as the primary language and English (`en`) as the secondary language. Chinese URLs start at `/`, English URLs at `/en/`.
-- Create one descriptive lowercase hyphenated folder per post. Always keep both `content/post/<slug>/index.zh.md` and `content/post/<slug>/index.en.md`.
-- Use matching YAML frontmatter structure and natural translations. Keep `date`, `draft`, `image` and `math` aligned. Start new posts as drafts. Publish only when explicitly requested.
+- Choose a descriptive lowercase hyphenated slug unused in both `content/drafts/` and `content/post/`. Start each new post in `content/drafts/<slug>/` with `index.zh.md`, `index.en.md` and `draft: true` in both files.
+- Keep the cover and body images in the same bundle and reference them with relative paths. Keep draft assets out of `static/`. Never force-add drafts to Git. Remind the author to back them up separately.
+- Use matching YAML frontmatter structure and natural translations. Keep `date`, `draft`, `image` and `math` aligned.
 - Preserve `/p/<slug>/` and `/en/p/<slug>/`. Check both versions when editing posts.
 - Follow `.agents/skills/write-astro-post/SKILL.md` for writing and review.
 
@@ -73,11 +77,17 @@ Use exactly one primary category per post. Keep the Chinese and English category
 
 Use tags for narrower topics. Do not introduce another top-level category unless the user explicitly expands this list.
 
+### Publishing a draft
+
+1. Only when the user explicitly requests publication, run `npm run publish-post -- <slug>`. It validates the slug, both language files, metadata and local images. It stops if `content/post/<slug>/` already exists.
+2. The command writes `draft: false` in both files and sets `date` to the current date in `Asia/Shanghai`. It moves the entire bundle to `content/post/<slug>/` without staging, committing or pushing files.
+3. With explicit authorization, review every file in the destination before staging, committing and pushing to `main`. The push triggers the existing GitHub Actions deployment.
+
 ## Markdown and assets
 
 - Use ATX headings beginning at `##` in posts. Mark the summary break with `<!--more-->`. Give fenced code blocks a language.
 - Use `$...$` for inline formulas and `$$...$$` for display math. The site uses KaTeX and Shiki with line numbers.
-- Keep post images in the post folder and link them relatively. `image` points to an optional cover. Only posts with `draft: false` whose date has arrived belong in a production build. Verify that draft-only images and future posts are absent from `dist/` when changing publication rules.
-- Treat all files in `static/` as public. Shared images live under `static/images/`. Files committed to a public repository are visible even when excluded from Pages.
+- `image` points to an optional cover. Only posts under `content/post/` with `draft: false` whose date has arrived belong in a production build. Verify that draft-only images and future posts are absent from `dist/` when changing publication rules.
+- Treat all files in `static/` as public. Shared images live under `static/images/`. Previously committed drafts and images remain visible in public Git history.
 - Favicon sources are `static/favicon.svg` and `static/favicon.ico`. Use `static/apple-touch-icon.png` for mobile bookmarks. Preserve `static/images/avatar.png` and `static/images/default-share.png`.
 - Keep standalone web exports under `static/games/<slug>/` or `static/demos/<slug>/` and register them in `src/data/showcase.ts`. Load game assets only when the visitor opens a game.
