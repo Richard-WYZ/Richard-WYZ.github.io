@@ -14,12 +14,12 @@ This repository contains RIX's bilingual personal site. Astro generates a static
 
 - Maintain source on `main`. Commit, push, dispatch a workflow or change Pages settings only when explicitly requested. A push to `main` that changes site files initiates a public deployment.
 - Keep `/public`, `/dist`, `/.astro` and `/node_modules` ignored. Preserve `publicDir: './static'` and `outDir: './dist'`. Never hand-edit generated HTML or commit `dist/`.
-- The legacy `master` branch and nested `public/` repository are reserved for rollback pending the owner's acceptance of the live site. Preserve both, including `public/.git`, until the owner explicitly confirms cleanup. Never sync build output to `public/` or push generated files to `master`.
+- Preserve `hugo-final` as a read-only archive of the last Hugo-generated site (`9db6d53`). The `master` branch and nested `public/` checkout have been retired. Deploy `dist/` directly through GitHub Actions.
 - Use GitHub Actions as the Pages source. Keep the Pages custom domain aligned with `static/CNAME`, which Astro reads at configuration time. Preserve `static/.nojekyll`.
 
 ### Deployment workflow
 
-1. Review the source diff and untracked files. Keep all required assets and the lockfile in the source commit. Check `git -C public status --short --branch` if the legacy repository is present.
+1. Review the source diff and untracked files. Keep all required assets and the lockfile in the source commit.
 2. `.github/workflows/pages.yml` runs on site changes under `src/`, `content/`, `assets/` and `static/`, changes to the Astro, TypeScript and npm configuration, and changes to the workflow itself. Update its path filters when adding build inputs elsewhere.
 3. Pull requests targeting `main` run `npm ci`, `npm run check`, `npm run build` and output checks. Only pushes and manual runs on `main` may upload `dist/` and deploy through the `github-pages` environment. Keep deployment permissions isolated to the deploy job.
 4. For authorized releases, verify the Actions run against the pushed commit and check both languages, static assets, RSS, sitemap and draft exclusion on the custom domain. For a manual release use **Actions → Astro Pages → Run workflow** on `main`.

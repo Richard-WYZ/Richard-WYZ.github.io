@@ -103,7 +103,7 @@ npm run build
 npm run preview
 ```
 
-`dist/` 仅存放生成结果，由 Git 忽略。预览结束后按 `Ctrl+C` 停止服务。
+Astro 从 `static/` 读取静态资源，将构建结果写入 `dist/`。Git 会忽略 `dist/`，发布时由 GitHub Actions 构建并上传。预览结束后按 `Ctrl+C` 停止服务。
 
 ### 自动部署
 
@@ -120,4 +120,8 @@ npm run preview
 
 仓库的 **Settings → Pages → Source** 选择 **GitHub Actions**。自定义域名在 Pages 设置中管理，保持与 `static/CNAME` 一致，Astro 用它生成规范地址、RSS 和站点地图。部署失败时，先在 Actions 查看失败步骤。要回退内容，可在 `main` 上还原对应的源码改动，再推送发布。
 
-迁移验收期间保留旧的 `master` 分支和本地 `public/` 独立仓库供回退。日常发布无需同步这两处。
+### Hugo 历史版本
+
+[`hugo-final`](https://github.com/Richard-WYZ/Richard-WYZ.github.io/tree/hugo-final) 标签保留了原 `master` 分支最后一次发布的静态网站（提交 `9db6d53`）。旧分支和本地 `public/` 独立仓库已移除。
+
+在本地运行 `git show hugo-final:index.html` 可查看当时的首页 HTML。需要查阅原站点的 Hugo 配置、模板或文章源码时，可打开 `main` 迁移前的最后一次提交 [`1a61d24`](https://github.com/Richard-WYZ/Richard-WYZ.github.io/tree/1a61d24ab75196b6a961b9b1bbaf9897e4fead09)。
