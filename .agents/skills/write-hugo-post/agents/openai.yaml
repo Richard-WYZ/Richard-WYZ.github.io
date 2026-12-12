@@ -1,4 +1,0 @@
-interface:
-  display_name: "Write Hugo Post"
-  short_description: "Create and maintain bilingual Hugo blog posts"
-  default_prompt: "Use $write-hugo-post to create or revise a bilingual post for this Hugo blog."

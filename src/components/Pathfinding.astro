@@ -1,0 +1,314 @@
+---
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const terrain = [
+  '^^*...^..^^.',
+  '...^...^*.F.',
+  '.^.....^^.^.',
+  '*^^.^^....^.',
+  '.S..^..^.^.*',
+  '^....*^^*..^',
+];
+const columns = terrain[0].length;
+const pine = `trail-pine-${lang}`;
+---
+
+<pine-trail lang={lang} data-columns={columns}>
+  <h2>{zh ? '像素森林里的 A* 寻路' : 'A* pathfinding in a pixel forest'}</h2>
+  <p>{zh
+    ? '点按格子种树或移走树木。能让小狐狸用 12 步走到木屋吗？'
+    : 'Tap a tile to plant or remove a tree. Can the fox reach the cabin in 12 steps?'}</p>
+
+  <div class="landscape">
+    <svg class="skyline" viewBox="0 0 192 20" shape-rendering="crispEdges" aria-hidden="true">
+      <defs>
+        <g id={pine}>
+          <path fill="#255640" opacity=".35" d="M3 13h10v2H3z"/>
+          <path fill="#744c35" d="M7 10h2v5H7z"/>
+          <path fill="#174d44" d="M7 1h2v2h1v2h2v2h-1v1h2v2h-1v1h2v2H2v-2h2v-1H3V8h2V7H4V5h2V3h1z"/>
+          <path fill="#28805b" d="M7 1h2v2h1v2h1v1H9v1h2v2H9v1h2v2H4v-1h2V9H4V8h2V6H5V5h1V3h1z"/>
+          <path fill="#77b958" d="M7 1h1v3H7v1H6V3h1zM6 6h2v1H7v1H5V7h1zM5 10h2v1H5z"/>
+        </g>
+      </defs>
+      <path fill="var(--sky)" d="M0 0h192v20H0z"/>
+      <path fill="var(--sun)" d="M143 3h6v1h2v2h1v6h-1v2h-2v1h-6v-1h-2v-2h-1V6h1V4h2z"/>
+      <path fill="#fff" opacity=".67" d="M6 6h4V4h6V3h6v2h4v1h5v1H6zM83 5h6V3h7v1h4v1h5v1H83zM154 8h8V6h6v2h7v1h-21z"/>
+      <path fill="var(--peaks)" d="M0 10h8V8h7v2h5v2h7v-2h5V8h4V6h4V4h4V2h5v2h4v2h3v2h4v2h5v2h9v-2h8V8h5v2h6v2h6v-2h4V8h4V6h4V4h5v2h3v2h5v2h4v2h8v2h15v-2h9v-2h4v2h7v-2h5V8h5V6h6v2h5v12H0z"/>
+      <path fill="var(--snow)" d="M36 8h4V6h4V4h5v2h4v2h3v2h-5V8h-4v2h-3V8h-4v2h-4zM107 8h4V6h5v2h3v2h-5V9h-3v1h-4z" transform="translate(0 -2)"/>
+      <path fill="var(--hills)" d="M0 10h5v2h10v2h9v2h9v-2h10v-2h8v-2h6v2h8v2h7v2h13v-2h9v-2h6v-2h5v2h7v2h10v2h13v-2h8v-2h11v2h13v-2h8v-2h9V9h8v11H0z"/>
+      <path fill="var(--ridge)" d="M0 14h6v2h6v-1h7v2h12v-1h6v1h19v-2h8v2h12v1h15v-1h14v-2h8v1h6v1h12v1h10v-2h12v-1h7v2h9v-1h8v-2h10v-1h5v7H0z"/>
+    </svg>
+
+    <div class="map" style={`--columns:${columns}`} role="group"
+      aria-label={zh ? '松林地图，方向键移动，回车或空格种树或移除树木' : 'Forest map. Move with arrow keys. Press Enter or Space to plant or remove a tree.'}>
+      {terrain.join('').split('').map((tile, index) => {
+        const fixed = tile === 'S' || tile === 'F';
+        const name = tile === 'S' ? (zh ? '小狐狸' : 'Fox') : tile === 'F' ? (zh ? '木屋' : 'Cabin') : (zh ? '松树' : 'Pine');
+        const row = Math.floor(index / columns) + 1;
+        const col = index % columns + 1;
+        return (
+          <button type="button" data-tile={tile} tabindex={tile === 'S' ? 0 : -1}
+            aria-label={zh ? `${row} 行 ${col} 列，${name}` : `${name}, row ${row}, column ${col}`}
+            aria-disabled={fixed || undefined} aria-pressed={fixed ? undefined : tile === '^' ? 'true' : 'false'}>
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              {tile === 'S' ? (
+                <g>
+                  <path fill="#51312b" d="M7 1h1v1h1v1h3V2h1V1h1v4h1v3h1v1h-1v1h-2v1h-1v4H9v-2H8v2H5v-2H3v-1H2v-1H1V9H0V5h3v1h1v1h1v2h2V8H6V5h1z"/>
+                  <path fill="#ff8429" d="M8 3h1v1h3V3h1v2h1v3h-1v1h-2v3H7v2H6v-2H4v-1H3v-1H2V8H1V6h2v1h1v2h1v1h2V9h1V8H7V5h1zM10 12h1v2h-1z"/>
+                  <path fill="#fff1d5" d="M1 6h2v1H2v2H1zM7 8h2v1h2V8h4v1h-2v1h-2v2h-1v-2H8V9H7zM8 4h1v1H8zM12 4h1v1h-1z"/>
+                  <path fill="#322428" d="M9 6h1v2H9zM13 6h1v2h-1zM11 8h2v1h-2z"/>
+                </g>
+              ) : tile === 'F' ? (
+                <g>
+                  <path fill="#603331" d="M2 8h12v7H2zM11 2h2v5h-2z"/>
+                  <path fill="#e5a35b" d="M3 9h10v5H3z"/>
+                  <path fill="#995035" d="M3 10h10v1H3zM3 12h10v1H3z"/>
+                  <path fill="#552f29" d="M4 10h3v4H4zM9 10h3v3H9z"/>
+                  <path fill="#ffe98c" d="M9 10h3v2H9zM6 12h1v1H6z"/>
+                  <path fill="#942e30" d="M0 8h2V6h2V4h2V2h4v2h2v2h2v2h2v1H0z"/>
+                  <path fill="#f2533a" d="M2 7h2V5h2V3h4v2h2v2h2v1H2z"/>
+                  <path fill="#ff9860" d="M6 3h4v1H6zM4 5h2v1H4zM2 7h2v1H2z"/>
+                </g>
+              ) : (
+                <>
+                  <use class="tree" href={`#${pine}`}/>
+                  {tile === '*' ? (
+                    <g class="grass">
+                      <path fill="#428157" d="M5 7h1v4H5zM3 9h2v1H3zM10 10h1v3h-1z"/>
+                      <path fill="#fff6d7" d="M5 4h1v1h1v2H6v1H5V7H4V5h1zM10 8h1v1h1v1H9V9h1z"/>
+                      <path fill="#f8b833" d="M5 5h1v2H5z"/>
+                    </g>
+                  ) : (
+                    <path class="grass" fill="var(--tuft)" d="M4 9h1v2H4zM6 8h1v3H6zM8 9h1v1H8z"/>
+                  )}
+                </>
+              )}
+            </svg>
+          </button>
+        );
+      })}
+      <svg class="track" viewBox={`0 0 ${columns * 16} ${terrain.length * 16}`} fill="none" aria-hidden="true">
+        <polyline stroke="#985530" stroke-width="6"/>
+        <polyline stroke="#ffda79" stroke-width="4"/>
+        <polyline stroke="#bc6e35" stroke-width="1.4" stroke-dasharray="2 6"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="tools">
+    <button type="button" class="run">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>
+      {zh ? '演示寻路' : 'Run A*'}
+    </button>
+    <button type="button" class="reset">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2v5h5M2 7a6 6 0 1 1 1 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      {zh ? '重置' : 'Reset'}
+    </button>
+    <output></output>
+  </div>
+</pine-trail>
+
+<script>
+  function search(blocked: boolean[], columns: number, start: number, goal: number) {
+    const distance = (from: number, to: number) =>
+      Math.abs(from % columns - to % columns) + Math.abs(Math.floor(from / columns) - Math.floor(to / columns));
+    const open = new Set([start]);
+    const cost = blocked.map(() => Infinity);
+    const parent: number[] = [];
+    const visited: number[] = [];
+    const route: number[] = [];
+    const score = (tile: number) => cost[tile] + distance(tile, goal);
+    cost[start] = 0;
+
+    while (open.size) {
+      const current = [...open].reduce((best, tile) => score(tile) < score(best) ? tile : best);
+      open.delete(current);
+      visited.push(current);
+      if (current === goal) {
+        for (let tile = goal; tile !== start; tile = parent[tile]) route.unshift(tile);
+        route.unshift(start);
+        break;
+      }
+      for (const next of [current + 1, current - columns, current - 1, current + columns]) {
+        if (blocked[next] !== false || distance(current, next) !== 1 || cost[next] <= cost[current] + 1) continue;
+        cost[next] = cost[current] + 1;
+        parent[next] = current;
+        open.add(next);
+      }
+    }
+    return { route, visited };
+  }
+
+  customElements.define('pine-trail', class extends HTMLElement {
+    timer = 0;
+
+    connectedCallback() {
+      const zh = this.lang === 'zh';
+      const columns = Number(this.dataset.columns);
+      const cells = [...this.querySelectorAll<HTMLButtonElement>('.map button')];
+      const start = cells.findIndex(cell => cell.dataset.tile === 'S');
+      const goal = cells.findIndex(cell => cell.dataset.tile === 'F');
+      const lines = this.querySelectorAll('polyline');
+      const status = this.querySelector('output')!;
+      let active = cells.find(cell => cell.tabIndex === 0) ?? cells[start];
+
+      const plan = (animate = false) => {
+        clearInterval(this.timer);
+        const { route, visited } = search(cells.map(cell => cell.ariaPressed === 'true'), columns, start, goal);
+        cells.forEach(cell => cell.classList.remove('seen'));
+        lines.forEach(line => line.removeAttribute('points'));
+        const finish = () => {
+          const points = route.map(tile => `${tile % columns * 16 + 8},${Math.floor(tile / columns) * 16 + 8}`).join(' ');
+          lines.forEach(line => line.setAttribute('points', points));
+          const steps = route.length - 1;
+          status.value = route.length
+            ? (zh ? `${steps} 步 · 探索 ${visited.length} 格` : `${steps} steps · ${visited.length} tiles explored`)
+            : (zh ? '路被堵住了，移走几棵树试试。' : 'Path blocked. Try clearing a few trees.');
+        };
+        if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          visited.forEach(tile => cells[tile].classList.add('seen'));
+          finish();
+          return;
+        }
+        status.value = zh ? '正在寻路…' : 'Searching…';
+        let index = 0;
+        this.timer = window.setInterval(() => {
+          cells[visited[index++]].classList.add('seen');
+          if (index === visited.length) {
+            clearInterval(this.timer);
+            finish();
+          }
+        }, 38);
+      };
+
+      const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
+      cells.forEach((cell, index) => {
+        cell.onfocus = () => {
+          active.tabIndex = -1;
+          active = cell;
+          cell.tabIndex = 0;
+        };
+        cell.onkeydown = event => {
+          const offset = offsets[event.key];
+          if (!offset) return;
+          event.preventDefault();
+          const next = index + offset;
+          if (Math.abs(offset) === 1 && Math.floor(next / columns) !== Math.floor(index / columns)) return;
+          cells[next]?.focus();
+        };
+        if (cell.hasAttribute('aria-pressed')) {
+          cell.onclick = () => {
+            cell.ariaPressed = String(cell.ariaPressed !== 'true');
+            plan();
+          };
+        }
+      });
+      this.querySelector<HTMLButtonElement>('.run')!.onclick = () => plan(true);
+      this.querySelector<HTMLButtonElement>('.reset')!.onclick = () => {
+        cells.forEach(cell => {
+          if (cell.hasAttribute('aria-pressed')) cell.ariaPressed = String(cell.dataset.tile === '^');
+        });
+        plan();
+      };
+      plan();
+    }
+
+    disconnectedCallback() {
+      clearInterval(this.timer);
+    }
+  });
+</script>
+
+<style>
+  pine-trail {
+    --sky: #a4dded;
+    --sun: #fff4aa;
+    --peaks: #7da9be;
+    --snow: #f0f8ed;
+    --hills: #599794;
+    --ridge: #39786b;
+    --meadow: #b8d984;
+    --tuft: #89b864;
+    --seen: #96ce9b;
+    --dot: #39785f;
+    display: block;
+    max-width: 660px;
+    margin-inline: auto;
+    color: var(--text);
+  }
+  :global(html[data-scheme="dark"]) pine-trail {
+    --sky: #344769;
+    --sun: #e1f4fa;
+    --peaks: #51678d;
+    --snow: #aac7df;
+    --hills: #33566c;
+    --ridge: #203e4d;
+    --meadow: #405f5a;
+    --tuft: #668672;
+    --seen: #396f69;
+    --dot: #9cd6b7;
+  }
+  h2 { margin: 0; font-size: 21px; line-height: 1.35; }
+  p { margin: 6px 0 14px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .landscape { overflow: hidden; border-radius: 10px; background: var(--meadow); }
+  svg { display: block; width: 100%; height: auto; pointer-events: none; }
+  .map { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); position: relative; }
+  button { cursor: pointer; color: inherit; font: inherit; padding: 0; background: none; border: 0; }
+  .map button {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    box-shadow: inset -1px -1px #203d3324;
+    touch-action: manipulation;
+    transition: none;
+  }
+  .map button:nth-child(5n+2) { background: #173f3709; }
+  .map button.seen { background: var(--seen); }
+  .map button.seen::before {
+    content: '';
+    position: absolute;
+    inset: 44%;
+    background: var(--dot);
+  }
+  .map [aria-disabled] { cursor: default; }
+  [aria-disabled] svg { position: relative; z-index: 1; }
+  [aria-pressed="false"] .tree, [aria-pressed="true"] .grass, .seen .grass,
+  .map button:nth-child(even):not([data-tile="*"]) .grass { display: none; }
+  .map [aria-pressed]:nth-child(5n) svg { transform: scaleX(-1); }
+  .track { position: absolute; inset: 0; }
+  .tools { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .tools button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-height: 40px;
+    padding-inline: 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tools svg { width: 16px; height: 16px; }
+  .tools .run { color: var(--card); background: var(--accent); border-color: var(--accent); }
+  output {
+    margin-inline-start: auto;
+    min-width: min(100%, 170px);
+    text-align: end;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .map button:focus-visible { outline: 3px solid #253e70; outline-offset: -4px; box-shadow: inset 0 0 0 2px white; }
+  @media (hover: hover) {
+    .map [aria-pressed]:hover { box-shadow: inset 0 0 0 2px #fff; }
+    .tools button:hover { filter: brightness(.92); background-color: var(--bg); }
+    .tools .run:hover { background-color: var(--accent); }
+  }
+</style>

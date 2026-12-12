@@ -1,0 +1,21 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { categories, languagePaths, names, termUrl, type Language } from '../../../lib/site';
+import { postsFor } from '../../../lib/posts';
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const posts = await postsFor(lang);
+const title = names[lang].categories;
+---
+<Site {lang} {title} section="blog">
+  <h1>{title}</h1>
+  <div class="card rows">
+    {categories[lang].map(name => (
+      <a class="row" href={termUrl(lang, 'categories', name)}>
+        <h2>{name}</h2>
+        <span class="muted">{posts.filter(post => post.data.categories.includes(name)).length}</span>
+      </a>
+    ))}
+  </div>
+</Site>

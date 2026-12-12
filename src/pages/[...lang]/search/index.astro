@@ -1,0 +1,70 @@
+---
+import Site from '../../../layouts/Site.astro';
+import SearchForm from '../../../components/SearchForm.astro';
+import { languagePaths, local, names, type Language } from '../../../lib/site';
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const title = names[lang].search;
+---
+<Site {lang} {title} noindex>
+  <h1>{title}</h1>
+  <SearchForm {lang} />
+  <div class="stack">
+    <p id="result-count" class="muted" role="status"></p>
+    <div id="results" class="card rows" data-source={local(lang, 'search/index.json')}></div>
+  </div>
+  <div slot="widgets"></div>
+</Site>
+
+<script>
+  type Result = { title: string; permalink: string; description: string; content: string };
+  const form = document.querySelector<HTMLFormElement>('main form')!;
+  const input = form.querySelector('input')!;
+  const status = document.querySelector<HTMLElement>('#result-count')!;
+  const results = document.querySelector<HTMLElement>('#results')!;
+  const url = new URL(location.href);
+  const zh = document.documentElement.lang.startsWith('zh');
+  input.value = url.searchParams.get('keyword') ?? url.searchParams.get('q') ?? '';
+
+  function search(items: Result[]) {
+    const query = input.value.trim().toLowerCase().split(/\s+/);
+    const matches = items.filter(item => {
+      const text = [item.title, item.description, item.content].join(' ').toLowerCase();
+      return query.every(word => text.includes(word));
+    });
+    status.textContent = matches.length
+      ? (zh ? `找到 ${matches.length} 条结果` : `${matches.length} result${matches.length === 1 ? '' : 's'}`)
+      : (zh ? '没有匹配结果，试试其他关键词。' : 'No matches. Try a different keyword.');
+    results.replaceChildren(...matches.map(item => {
+      const row = document.createElement('a');
+      row.href = item.permalink;
+      row.className = 'row';
+      const body = document.createElement('div');
+      const title = document.createElement('h2');
+      title.textContent = item.title;
+      const description = document.createElement('p');
+      description.textContent = item.description;
+      body.append(title, description);
+      row.append(body);
+      return row;
+    }));
+  }
+
+  try {
+    const response = await fetch(results.dataset.source!);
+    if (!response.ok) throw new Error(response.statusText);
+    const items: Result[] = await response.json();
+    search(items);
+    form.onsubmit = event => event.preventDefault();
+    input.oninput = () => {
+      url.searchParams.delete('q');
+      url.searchParams.set('keyword', input.value);
+      history.replaceState(null, '', url);
+      document.querySelector<HTMLAnchorElement>('#language')!.search = url.search;
+      search(items);
+    };
+  } catch {
+    status.textContent = zh ? '加载搜索索引失败，请刷新页面。' : 'Could not load the search index. Please refresh.';
+  }
+</script>

@@ -1,0 +1,22 @@
+---
+import Folder from '@lucide/astro/icons/folder-code';
+import Flask from '@lucide/astro/icons/flask-conical';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { names, sectionUrl, type Language } from '../lib/site';
+import type { Work } from '../data/showcase';
+interface Props { lang: Language; work: Work; toSection?: boolean }
+const { lang, work, toSection } = Astro.props;
+const Icon = work.section === 'lab' ? Flask : Folder;
+const href = toSection ? sectionUrl(lang, work.section) : work.href;
+---
+<a class="row" href={href}>
+  <div>
+    <h3>{work.title}</h3>
+    {!toSection && <p>{work.description}</p>}
+    <div class="meta">
+      <span><Icon />{names[lang][work.section]}</span>
+      <span>{work.tags.join(' · ')}</span>
+    </div>
+  </div>
+  {work.icon ? <img src={work.icon} alt="" width="72" height="72" /> : <ArrowUpRight />}
+</a>

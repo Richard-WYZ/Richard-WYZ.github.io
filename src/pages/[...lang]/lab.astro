@@ -1,0 +1,20 @@
+---
+import Site from '../../layouts/Site.astro';
+import Pathfinding from '../../components/Pathfinding.astro';
+import WorkRow from '../../components/WorkRow.astro';
+import { showcase } from '../../data/showcase';
+import { languagePaths, local, names, type Language } from '../../lib/site';
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const demos = showcase(lang).filter(work => work.section === 'lab' && work.href !== local(lang, 'lab/'));
+---
+<Site {lang} section="lab" title={names[lang].lab}>
+  <h1>{names[lang].lab}</h1>
+  <article class="card padded">
+    <Pathfinding {lang} />
+  </article>
+  {demos.length > 0 && <div class="card rows">
+    {demos.map(work => <WorkRow {work} {lang} />)}
+  </div>}
+</Site>

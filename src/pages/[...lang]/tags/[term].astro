@@ -1,0 +1,36 @@
+---
+import Site from '../../../layouts/Site.astro';
+import PostRow from '../../../components/PostRow.astro';
+import WorkRow from '../../../components/WorkRow.astro';
+import { allTags, showcase } from '../../../data/showcase';
+import { languagePaths, local, termSlug, termUrl, type Language } from '../../../lib/site';
+import { postsFor } from '../../../lib/posts';
+export async function getStaticPaths() {
+  const paths = await Promise.all(languagePaths().map(async ({ params, props }) => {
+    const tags = allTags(props.lang, (await postsFor(props.lang)).map(post => post.data.tags));
+    return tags.map(title => ({
+      params: { ...params, term: termSlug(title) }, props: { ...props, title },
+    }));
+  }));
+  return paths.flat();
+}
+interface Props { lang: Language; title: string }
+const { lang, title } = Astro.props;
+const posts = (await postsFor(lang)).filter(post => post.data.tags.includes(title));
+const works = showcase(lang).filter(work => work.tags.includes(title));
+const other = lang === 'zh' ? 'en' : 'zh';
+const otherTags = allTags(other, (await postsFor(other)).map(post => post.data.tags));
+const translated = works.flatMap(work => {
+  const match = showcase(other).find(candidate => candidate.section === work.section);
+  return match?.tags[work.tags.indexOf(title)] ?? [];
+})[0];
+const alternate = otherTags.includes(title) ? termUrl(other, 'tags', title)
+  : translated ? termUrl(other, 'tags', translated) : local(other, 'tags/');
+---
+<Site {lang} {title} {alternate}>
+  <h1>#{title}</h1>
+  <div class="card rows">
+    {posts.map(post => <PostRow {post} {lang} />)}
+    {works.map(work => <WorkRow {work} {lang} toSection />)}
+  </div>
+</Site>

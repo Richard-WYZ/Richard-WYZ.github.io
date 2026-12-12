@@ -1,0 +1,34 @@
+---
+import { Image } from 'astro:assets';
+import Calendar from '@lucide/astro/icons/calendar-days';
+import { dateLabel, local, names, termUrl, type Language } from '../lib/site';
+import { postUrl, summary, type Post } from '../lib/posts';
+
+interface Props { lang: Language; posts: Post[] }
+const { lang, posts } = Astro.props;
+---
+{posts.map(post => (
+  <article class="card">
+    {post.data.image && <a href={postUrl(lang, post)} tabindex="-1" aria-hidden="true">
+      <Image src={post.data.image} alt="" width={1100} />
+    </a>}
+    <div class="stack padded">
+      <div class="inline-list">
+        <a class="badge" href={termUrl(lang, 'categories', post.data.categories[0])}>{post.data.categories[0]}</a>
+        {post.data.draft && <span class="badge draft">{names[lang].draft}</span>}
+      </div>
+      <h2><a href={postUrl(lang, post)}>{post.data.title}</a></h2>
+      <p class="muted">{summary(post)}</p>
+      <div class="meta"><time datetime={post.data.date.toISOString()}><Calendar />{dateLabel(post.data.date, lang)}</time></div>
+    </div>
+  </article>
+))}
+{!posts.length && <div class="card padded empty">
+  <p>{lang === 'zh' ? '这里还没有公开文章。' : 'No posts have been published here yet.'}</p>
+  <a href={local(lang, 'lab/')}>{lang === 'zh' ? '去实验室走一趟像素森林' : 'Explore the pixel forest in the lab'}</a>
+</div>}
+
+<style>
+  img { width: 100%; object-fit: cover; aspect-ratio: 2.4; }
+  h2 { font-size: clamp(21px, 1.8vw, 26px); }
+</style>

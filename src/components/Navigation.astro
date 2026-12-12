@@ -1,0 +1,87 @@
+---
+import House from '@lucide/astro/icons/house';
+import Notebook from '@lucide/astro/icons/notebook-text';
+import Folder from '@lucide/astro/icons/folder-code';
+import Flask from '@lucide/astro/icons/flask-conical';
+import Link from '@lucide/astro/icons/link';
+import User from '@lucide/astro/icons/user-round';
+import Mail from '@lucide/astro/icons/mail';
+import Rss from '@lucide/astro/icons/rss';
+import Languages from '@lucide/astro/icons/languages';
+import ToggleLeft from '@lucide/astro/icons/toggle-left';
+import ToggleRight from '@lucide/astro/icons/toggle-right';
+import Menu from '@lucide/astro/icons/menu';
+import Search from '@lucide/astro/icons/search';
+import Github from '../../assets/icons/github.svg';
+import { local, names, profile, sections, sectionUrl, type Language, type Section } from '../lib/site';
+
+interface Props {
+  lang: Language;
+  section?: Section;
+  otherPath: string;
+}
+const { lang, section, otherPath } = Astro.props;
+const text = names[lang];
+const zh = lang === 'zh';
+const icons = { home: House, blog: Notebook, projects: Folder, lab: Flask, links: Link, about: User };
+---
+<header class="sidebar">
+  <a href={local(lang)} class="identity">
+    <img src="/images/avatar.png" width="108" height="108" alt="" />
+    <span>{text.site}</span>
+  </a>
+  <div class="quick-links">
+    <a href={local(lang, 'search/')} aria-label={text.search}><Search /></a>
+    <button type="button" id="menu-toggle" aria-label={zh ? '菜单' : 'Menu'} aria-controls="menu" aria-expanded="false"><Menu /></button>
+  </div>
+  <div id="menu">
+    <div class="social">
+      <a href={profile.github} aria-label="GitHub" title="GitHub"><Github /></a>
+      <a href={profile.email} aria-label={zh ? '邮箱' : 'Email'} title="Email"><Mail /></a>
+      <a href={local(lang, 'index.xml')} aria-label="RSS" title="RSS"><Rss /></a>
+    </div>
+    <nav aria-label={zh ? '主导航' : 'Main navigation'}>
+      {sections.map(key => {
+        const Icon = icons[key];
+        return <a href={sectionUrl(lang, key)} aria-current={section === key ? 'page' : undefined}>
+          <Icon />{text[key]}
+        </a>;
+      })}
+      <a class="compact-search" href={local(lang, 'search/')}><Search />{text.search}</a>
+    </nav>
+    <div class="preferences">
+      <a href={otherPath} id="language" hreflang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh'}>
+        <Languages />{zh ? 'English' : '中文'}
+      </a>
+      <button type="button" id="scheme" aria-pressed="false">
+        <ToggleLeft class="when-light" /><ToggleRight class="when-dark" />
+        {zh ? '暗色模式' : 'Dark mode'}
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLButtonElement>('#menu-toggle')!;
+  menu.onclick = () => {
+    menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+  };
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      menu.setAttribute('aria-expanded', 'false');
+      menu.focus();
+    }
+  });
+  const language = document.querySelector<HTMLAnchorElement>('#language')!;
+  language.search = location.search;
+  const root = document.documentElement;
+  const scheme = document.querySelector<HTMLButtonElement>('#scheme')!;
+  const reflectTheme = () => scheme.setAttribute('aria-pressed', String(root.dataset.scheme === 'dark'));
+  reflectTheme();
+  new MutationObserver(reflectTheme).observe(root, { attributeFilter: ['data-scheme'] });
+  scheme.onclick = () => {
+    const choice = root.dataset.scheme === 'dark' ? 'light' : 'dark';
+    root.dataset.scheme = choice;
+    try { localStorage.setItem('StackColorScheme', choice); } catch {}
+  };
+</script>

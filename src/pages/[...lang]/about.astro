@@ -1,0 +1,23 @@
+---
+import { getEntry, render } from 'astro:content';
+import Mail from '@lucide/astro/icons/mail';
+import Github from '../../../assets/icons/github.svg';
+import Site from '../../layouts/Site.astro';
+import { languagePaths, profile, type Language } from '../../lib/site';
+import '../../styles/prose.css';
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const page = (await getEntry('pages', `${lang}/about`))!;
+const { Content } = await render(page);
+---
+<Site {lang} section="about" title={page.data.title}>
+  <article class="card padded">
+    <h1>{page.data.title}</h1>
+    <div class="prose"><Content /></div>
+    <div class="meta">
+      <a href={profile.github}><Github />Richard-WYZ</a>
+      <a href={profile.email}><Mail />{profile.email.slice(7)}</a>
+    </div>
+  </article>
+</Site>

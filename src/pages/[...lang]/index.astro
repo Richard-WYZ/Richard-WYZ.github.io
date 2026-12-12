@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import Gamepad from '@lucide/astro/icons/gamepad-2';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Site from '../../layouts/Site.astro';
+import PostRow from '../../components/PostRow.astro';
+import WorkRow from '../../components/WorkRow.astro';
+import { languagePaths, local, names, type Language } from '../../lib/site';
+import { postsFor } from '../../lib/posts';
+import { showcase } from '../../data/showcase';
+import cover from '../../../assets/images/forest-trail.png';
+
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const articles = await postsFor(lang);
+const works = showcase(lang);
+const trail = works.find(work => work.href === local(lang, 'lab/'))!;
+---
+<Site {lang} section="home">
+  <a href={trail.href} class="card featured">
+    <Image src={cover} alt="" widths={[580, 860, 1200, 1600]}
+      sizes="(max-width: 720px) 95vw, (max-width: 1000px) 70vw, 54vw"
+      format="webp" quality={88} loading="eager" fetchpriority="high" />
+    <div class="padded">
+      <span class="badge">{names[lang].lab}</span>
+      <h1>{trail.title}</h1>
+      <p class="muted">{trail.description}</p>
+      <span class="action"><Gamepad />{zh ? '开始体验' : 'Try the demo'}</span>
+    </div>
+  </a>
+  <section class="stack">
+    <div class="heading">
+      <h2>{zh ? '最近更新' : 'Recent updates'}</h2>
+      <a href={local(lang, 'blog/')}>{zh ? '全部文章' : 'All posts'}<ArrowRight /></a>
+    </div>
+    <div class="card rows">
+      {articles.slice(0, 4).map(post => <PostRow {post} {lang} />)}
+      {works.filter(work => work.section === 'projects').slice(0, 2).map(work => <WorkRow {work} {lang} toSection />)}
+    </div>
+  </section>
+</Site>
+
+<style>
+  .featured { display: block; }
+  .featured img { width: 100%; aspect-ratio: 2.48; object-fit: cover; }
+  .featured h1 { color: var(--text); margin: 12px 0 6px; }
+  .featured p { font-size: 17px; }
+  .featured .action { margin-top: 20px; }
+  .featured .action :global(svg) { width: 21px; height: 21px; }
+  .featured:hover .action { color: var(--green); }
+  .heading a { display: inline-flex; align-items: center; gap: 7px; }
+  .heading a :global(svg) { width: 16px; height: 16px; }
+  @media (max-width: 720px) {
+    .featured img { aspect-ratio: 1.94; object-position: 55% center; }
+    .featured p { font-size: 15px; }
+    .featured h1 { font-size: 22px; }
+  }
+</style>

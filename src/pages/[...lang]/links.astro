@@ -1,0 +1,53 @@
+---
+import { getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Site from '../../layouts/Site.astro';
+import { languagePaths, type Language } from '../../lib/site';
+import { postsFor, postUrl } from '../../lib/posts';
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const page = (await getEntry('pages', `${lang}/links`))!;
+const { Content } = await render(page);
+const articles = (await postsFor(lang)).map(post => {
+  const body = post.body?.replace(/```[^]*?```/g, '') ?? '';
+  const links = [...body.matchAll(/(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)];
+  return { post, links };
+}).filter(article => article.links.length);
+---
+<Site {lang} section="links" title={page.data.title}>
+  <div class="stack">
+    <h1>{page.data.title}</h1>
+    <div class="muted"><Content /></div>
+  </div>
+  <div class="card rows">
+    {page.data.links.map(link => (
+      <a class="row" href={link.website} target="_blank" rel="noopener">
+        <div>
+          <h2>{link.title}</h2>
+          <p>{link.description}</p>
+        </div>
+        {link.image ? <Image src={link.image} width={44} height={44} alt="" /> : <ArrowUpRight />}
+      </a>
+    ))}
+  </div>
+  {articles.length > 0 && <section class="stack">
+    <h2>{lang === 'zh' ? '文章中的链接' : 'Links from articles'}</h2>
+    <div class="card rows">
+      {articles.map(({ post, links }) => (
+        <details class="padded">
+          <summary>{post.data.title}</summary>
+          <ul>{links.map(([, label, url]) => <li><a href={url}>{label}</a></li>)}</ul>
+          <a class="action" href={postUrl(lang, post)}>{lang === 'zh' ? '阅读原文' : 'Read article'}</a>
+        </details>
+      ))}
+    </div>
+  </section>}
+</Site>
+
+<style>
+  .row img { width: 44px; height: 44px; }
+  summary { cursor: pointer; font-weight: 700; }
+  li { margin-block: 9px; }
+</style>

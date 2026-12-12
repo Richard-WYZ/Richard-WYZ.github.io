@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import Calendar from '@lucide/astro/icons/calendar-days';
+import { postUrl, type Post } from '../lib/posts';
+import { dateLabel, names, type Language } from '../lib/site';
+interface Props { lang: Language; post: Post }
+const { lang, post } = Astro.props;
+const { title, date, categories, image, draft } = post.data;
+---
+<a class="row" href={postUrl(lang, post)}>
+  <div>
+    <h3>{title}</h3>
+    <div class="meta">
+      <time datetime={date.toISOString()}><Calendar />{dateLabel(date, lang)}</time>
+      <span>{categories[0]}</span>
+      {draft && <strong>{names[lang].draft}</strong>}
+    </div>
+  </div>
+  {image && <Image src={image} width={150} height={150} alt="" />}
+</a>

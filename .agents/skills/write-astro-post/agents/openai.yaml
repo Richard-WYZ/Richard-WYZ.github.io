@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Astro Post"
+  short_description: "Create and maintain bilingual Astro blog posts"
+  default_prompt: "Use $write-astro-post to create or revise a bilingual Markdown post for this Astro blog."

@@ -1,0 +1,123 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Calendar from '@lucide/astro/icons/calendar-days';
+import Contents from '@lucide/astro/icons/list-tree';
+import Site from '../../../layouts/Site.astro';
+import { dateLabel, languagePaths, names, sectionUrl, termUrl, type Language } from '../../../lib/site';
+import { postsFor, slugOf, summary, type Post } from '../../../lib/posts';
+import 'katex/dist/katex.min.css';
+import '../../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(languagePaths().map(async ({ params, props }) =>
+    (await postsFor(props.lang)).map(post => ({
+      params: { ...params, slug: slugOf(post) }, props: { ...props, post },
+    })),
+  ));
+  return paths.flat();
+}
+
+interface Props { lang: Language; post: Post }
+const { lang, post } = Astro.props;
+const { title, image, categories, date, tags, draft } = post.data;
+const socialImage = image && await getImage({ src: image, width: 1200 });
+const { Content, headings } = await render(post);
+const toc = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4);
+const label = lang === 'zh' ? '文章目录' : 'Contents';
+const backLabel = lang === 'zh' ? '返回' : 'Back';
+---
+<Site {lang} section="blog" {title} description={summary(post)} image={socialImage?.src} published={date} noindex={draft}>
+  <article class="card article">
+    {image && <Image class="cover" src={image} alt="" width={1200} loading="eager" />}
+    <div class="padded">
+      <header class="stack">
+        <div class="inline-list">
+          <a class:list={['post-back', { 'on-cover': image }]} href={sectionUrl(lang, 'blog')}
+            aria-label={backLabel} title={backLabel}>
+            <ArrowLeft aria-hidden="true" />
+          </a>
+          <a href={termUrl(lang, 'categories', categories[0])} class="badge">{categories[0]}</a>
+          {draft && <span class="badge draft">{names[lang].draft}</span>}
+        </div>
+        <h1>{title}</h1>
+        <div class="meta"><time datetime={date.toISOString()}><Calendar />{dateLabel(date, lang)}</time></div>
+      </header>
+      <div class="prose"><Content /></div>
+      <div class="inline-list">
+        {tags.map(tag => <a class="chip" href={termUrl(lang, 'tags', tag)}>{tag}</a>)}
+      </div>
+      <footer class="meta">{lang === 'zh' ? '本文版权归作者所有，版权所有' : 'All rights reserved. This article is copyrighted by the author.'}</footer>
+    </div>
+  </article>
+  {toc.length > 0 && <nav class="widget toc" slot="widgets" aria-label={label}>
+    <Contents />
+    <h2>{label}</h2>
+    <div class="card">
+      {toc.map(heading => <a href={`#${heading.slug}`} style={`--level: ${heading.depth - 2}`}>{heading.text}</a>)}
+    </div>
+  </nav>}
+</Site>
+
+<script>
+  const back = document.querySelector<HTMLAnchorElement>('.post-back')!;
+  const previous = window.navigation?.entries()
+    .slice(0, navigation.currentEntry?.index)
+    .findLast(entry => !entry.sameDocument);
+  if (previous?.url) {
+    back.href = previous.url;
+    back.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigation.traverseTo(previous.key);
+    };
+  }
+
+  const zh = document.documentElement.lang.startsWith('zh');
+  for (const block of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const button = document.createElement('button');
+    button.className = 'copy';
+    const label = zh ? '复制' : 'Copy';
+    button.textContent = label;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(block.querySelector('code')!.textContent ?? '');
+        button.textContent = zh ? '已复制' : 'Copied';
+      } catch {
+        button.textContent = zh ? '请手动复制' : 'Copy manually';
+      }
+      setTimeout(() => button.textContent = label, 1800);
+    };
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    block.replaceWith(wrapper);
+    wrapper.append(block, button);
+  }
+</script>
+
+<style>
+  .article { position: relative; }
+  .cover { width: 100%; }
+  header .inline-list { align-items: center; }
+  .post-back {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--soft);
+  }
+  .post-back.on-cover {
+    position: absolute;
+    inset: clamp(12px, 1.25vw, 18px) auto auto clamp(12px, 1.25vw, 18px);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .post-back:hover { box-shadow: var(--raised); }
+  footer { margin-top: 22px; }
+  .toc { min-height: 0; display: flex; flex-direction: column; }
+  .toc .card { padding: 14px 0; overflow-y: auto; }
+  .toc a { display: block; font-size: 14px; padding: 6px 16px 6px calc(18px + var(--level) * 15px); }
+  .toc a:hover { background: var(--soft); }
+</style>

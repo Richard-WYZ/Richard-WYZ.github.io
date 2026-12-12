@@ -1,0 +1,13 @@
+---
+import Search from '@lucide/astro/icons/search';
+import { local, names, type Language } from '../lib/site';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+---
+<form role="search" class="card search" action={local(lang, 'search/')}>
+  <label>
+    {names[lang].search}
+    <input name="keyword" type="search" placeholder={lang === 'zh' ? '输入关键词…' : 'Enter keywords…'} />
+  </label>
+  <button aria-label={names[lang].search}><Search /></button>
+</form>

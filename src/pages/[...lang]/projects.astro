@@ -1,0 +1,30 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Site from '../../layouts/Site.astro';
+import { languagePaths, names, termUrl, type Language } from '../../lib/site';
+import { showcase } from '../../data/showcase';
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const title = names[lang].projects;
+const projects = showcase(lang).filter(work => work.section === 'projects');
+---
+<Site {lang} section="projects" {title}>
+  <h1>{title}</h1>
+  {projects.map(work => (
+    <article class="card padded stack">
+      {work.icon && <img src={work.icon} width="76" height="76" alt="" />}
+      <h2><a href={work.href}>{work.title}</a></h2>
+      <p class="muted">{work.description}</p>
+      <div class="inline-list">
+        {work.tags.map(tag => <a class="chip" href={termUrl(lang, 'tags', tag)}>{tag}</a>)}
+      </div>
+      <a class="action" href={work.href}>
+        {work.href.startsWith('https://github.com/')
+          ? (lang === 'zh' ? '在 GitHub 查看源码' : 'View source on GitHub')
+          : (lang === 'zh' ? '打开项目' : 'Open project')}
+        <ArrowUpRight />
+      </a>
+    </article>
+  ))}
+</Site>

@@ -1,0 +1,31 @@
+.prose { font-size: 17px; line-height: 1.85; margin: 25px 0; overflow-wrap: anywhere; }
+.prose :is(p, ul, ol, pre, blockquote, table, figure) { margin-block: 1.2em; }
+.prose :is(h2, h3, h4) { margin: 1.55em 0 .75em; padding-left: calc(var(--pad) - 4px); margin-left: calc(-1 * var(--pad)); border-left: 4px solid var(--accent); }
+.prose h2 { font-size: 1.4em; }
+.prose h3 { font-size: 1.18em; }
+.prose :is(ul, ol) { padding-left: 1.6em; }
+.prose li + li { margin-top: .3em; }
+.prose a { color: var(--accent); text-decoration: underline; text-decoration-color: #95a9b999; text-underline-offset: 4px; }
+.prose a:hover { color: var(--green); text-decoration-color: currentColor; }
+.prose img { height: auto; max-width: 100%; margin-inline: auto; }
+.prose :is(iframe, video) { max-width: 100%; border: none; }
+.prose blockquote { margin-inline: 0; padding: .2em 1.2em; border-left: 4px solid var(--accent); background: var(--soft); }
+.prose table { display: block; overflow: auto; border-collapse: collapse; }
+.prose :is(td, th) { border: 1px solid var(--line); padding: 6px 12px; }
+.prose tr:nth-child(even) { background: var(--soft); }
+.prose code { font-family: Consolas, Menlo, Monaco, monospace; font-size: .88em; }
+.prose :not(pre) > code { background: var(--soft); border-radius: 4px; padding: 3px 5px; }
+.prose pre { padding: 20px 18px; line-height: 1.6; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.prose pre code { counter-reset: line; }
+.prose pre .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5ch; color: var(--muted); text-align: right; margin-right: 1.4em; }
+.code-block { position: relative; }
+.copy { position: absolute; top: 6px; right: 8px; font-size: 12px; padding: 2px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 4px; }
+[data-scheme="dark"] .astro-code, [data-scheme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .3em; }
+@media (max-width: 720px) {
+  .prose { font-size: 16px; }
+  .prose pre { margin-inline: calc(-1 * var(--pad)); border-inline: none; border-radius: 0; }
+}

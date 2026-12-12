@@ -1,0 +1,22 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import { categories, languagePaths, termSlug, termUrl, type Language } from '../../../lib/site';
+import { postsFor } from '../../../lib/posts';
+export function getStaticPaths() {
+  return languagePaths().flatMap(({ params, props }) =>
+    categories[props.lang].map((title, index) => ({
+      params: { ...params, term: termSlug(title) }, props: { ...props, title, index },
+    })),
+  );
+}
+interface Props { lang: Language; title: string; index: number }
+const { lang, title, index } = Astro.props;
+const other = lang === 'zh' ? 'en' : 'zh';
+const alternate = termUrl(other, 'categories', categories[other][index]);
+const posts = (await postsFor(lang)).filter(post => post.data.categories[0] === title);
+---
+<Site {lang} {title} {alternate} section="blog">
+  <h1>{title}</h1>
+  <ArticleList {lang} {posts} />
+</Site>

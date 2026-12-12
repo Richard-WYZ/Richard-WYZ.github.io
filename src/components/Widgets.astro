@@ -1,0 +1,30 @@
+---
+import LayoutGrid from '@lucide/astro/icons/layout-grid';
+import Hash from '@lucide/astro/icons/hash';
+import Archive from '@lucide/astro/icons/archive';
+import SearchForm from './SearchForm.astro';
+import { allTags } from '../data/showcase';
+import { postsFor } from '../lib/posts';
+import { categories, local, names, termUrl, type Language } from '../lib/site';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const text = names[lang];
+const articles = await postsFor(lang);
+const tags = allTags(lang, articles.map(post => post.data.tags));
+---
+<SearchForm {lang} />
+<section class="widget">
+  <LayoutGrid />
+  <h2><a href={local(lang, 'categories/')}>{text.categories}</a></h2>
+  <div class="cloud">
+    {categories[lang].map(name => <a href={termUrl(lang, 'categories', name)}>{name}</a>)}
+  </div>
+</section>
+<section class="widget">
+  <Hash />
+  <h2><a href={local(lang, 'tags/')}>{text.tags}</a></h2>
+  <div class="cloud">
+    {tags.slice(0, 10).map(name => <a href={termUrl(lang, 'tags', name)}>{name}</a>)}
+  </div>
+</section>
+<a href={local(lang, 'archives/')} class="archive-link"><Archive />{text.archives}</a>

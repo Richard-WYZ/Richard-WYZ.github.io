@@ -1,0 +1,17 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { allTags } from '../../../data/showcase';
+import { languagePaths, names, termUrl, type Language } from '../../../lib/site';
+import { postsFor } from '../../../lib/posts';
+export const getStaticPaths = languagePaths;
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const tags = allTags(lang, (await postsFor(lang)).map(post => post.data.tags));
+const title = names[lang].tags;
+---
+<Site {lang} {title} section="blog">
+  <h1>{title}</h1>
+  <div class="cloud">
+    {tags.map(tag => <a href={termUrl(lang, 'tags', tag)}>{tag}</a>)}
+  </div>
+</Site>

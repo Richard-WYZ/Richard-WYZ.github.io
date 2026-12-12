@@ -1,40 +1,22 @@
 ---
-layout: links
 title: Links
 links:
   - title: GitHub
-    description: GitHub is the world's largest software development platform.
-    website: https://github.com
-    image: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
+    description: Host code and explore open source projects.
+    website: https://github.com/
   - title: TypeScript
-    description: TypeScript is a typed superset of JavaScript that compiles to plain JavaScript.
-    website: https://www.typescriptlang.org
+    description: The TypeScript handbook, examples and playground.
+    website: https://www.typescriptlang.org/
     image: ts-logo-128.jpg
-
-# Post Links Collection - Auto-generated
-# When creating posts with links, they will be automatically added here
-postLinks:
-  - postTitle: "My Development Tools"
-    postUrl: "/p/my-dev-tools/"
-    links:
-      - name: "Visual Studio Code"
-        url: "https://code.visualstudio.com"
-      - name: "Git Documentation"
-        url: "https://git-scm.com/doc"
-      - name: "GitHub"
-        url: "https://github.com"
-      - name: "Stack Overflow"
-        url: "https://stackoverflow.com"
-
-menu:
-    main:
-        weight: -50
-        params:
-            icon: link
-
-comments: false
+  - title: Visual Studio Code
+    description: Code editor and extension documentation.
+    website: https://code.visualstudio.com/
+  - title: Git documentation
+    description: Command reference and the Pro Git book.
+    website: https://git-scm.com/doc
+  - title: Stack Overflow
+    description: Questions and answers about programming.
+    website: https://stackoverflow.com/
 ---
 
-> Translated by AI
-
-This page collects commonly used tools and link resources mentioned in my articles.
+Development tools I use and references from my articles.
